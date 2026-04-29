@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ELE125 – Project Costs Management | Lecture 3</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy:   #0a1628;
+    --royal:  #1a3a6b;
+    --azure:  #1d6fa4;
+    --sky:    #3a9fd6;
+    --gold:   #c8952a;
+    --amber:  #e8b84b;
+    --cream:  #f5f0e8;
+    --white:  #ffffff;
+    --ink:    #1a1a2e;
+    --muted:  #6b7a99;
+    --border: #dde3f0;
+    --success:#1e8c6e;
+    --danger: #c0392b;
+    --card-bg:#f9fbff;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--navy);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--royal) 60%, var(--azure) 100%);
+    padding: 48px 40px 36px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content:'';
+    position:absolute; inset:0;
+    background: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 40px,
+      rgba(255,255,255,.03) 40px,
+      rgba(255,255,255,.03) 80px
+    );
+  }
+  .header-badge {
+    display: inline-block;
+    background: rgba(200,149,42,.2);
+    border: 1px solid var(--gold);
+    color: var(--amber);
+    font-size: .72rem;
+    font-weight: 600;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    padding: 5px 16px;
+    border-radius: 20px;
+    margin-bottom: 18px;
+  }
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 4vw, 2.9rem);
+    color: var(--white);
+    line-height: 1.2;
+    margin-bottom: 10px;
+  }
+  .header h1 span { color: var(--amber); }
+  .header p {
+    color: rgba(255,255,255,.6);
+    font-size: .95rem;
+    font-weight: 300;
+    margin-top: 6px;
+  }
+
+  /* ── TAB BAR ── */
+  .tab-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    background: rgba(10,22,40,.95);
+    padding: 12px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 2px solid var(--royal);
+    justify-content: center;
+  }
+  .tab-btn {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,.12);
+    color: rgba(255,255,255,.55);
+    font-family: 'DM Sans', sans-serif;
+    font-size: .82rem;
+    font-weight: 500;
+    padding: 8px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all .2s ease;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { border-color: var(--sky); color: var(--sky); }
+  .tab-btn.active {
+    background: var(--azure);
+    border-color: var(--azure);
+    color: #fff;
+    font-weight: 600;
+  }
+  .tab-btn.special { border-color: var(--gold); color: var(--amber); }
+  .tab-btn.special.active { background: var(--gold); color: var(--navy); }
+
+  /* ── MAIN ── */
+  .main { background: #f0f4fa; min-height: calc(100vh - 180px); }
+
+  .tab-panel { display: none; padding: 40px 30px; max-width: 960px; margin: 0 auto; }
+  .tab-panel.active { display: block; }
+
+  /* ── SECTION CARDS ── */
+  .section-hero {
+    background: linear-gradient(135deg, var(--royal), var(--azure));
+    color: white;
+    border-radius: 14px;
+    padding: 32px 36px;
+    margin-bottom: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .section-hero::after {
+    content: attr(data-num);
+    position: absolute; right: 24px; top: 50%; transform: translateY(-50%);
+    font-family: 'Playfair Display', serif;
+    font-size: 6rem;
+    font-weight: 900;
+    color: rgba(255,255,255,.08);
+    line-height: 1;
+  }
+  .section-hero .badge {
+    display: inline-block;
+    background: rgba(255,255,255,.15);
+    font-size: .72rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    padding: 3px 12px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+  .section-hero h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.7rem;
+    margin-bottom: 10px;
+    line-height: 1.3;
+  }
+  .section-hero p { opacity: .85; font-size: .95rem; line-height: 1.6; }
+
+  .card {
+    background: var(--white);
+    border-radius: 12px;
+    padding: 26px 30px;
+    margin-bottom: 20px;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 12px rgba(26,58,107,.06);
+  }
+  .card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    color: var(--royal);
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--border);
+  }
+  .card h3 .tag {
+    display: inline-block;
+    background: var(--royal);
+    color: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: .68rem;
+    padding: 2px 9px;
+    border-radius: 4px;
+    margin-right: 8px;
+    vertical-align: middle;
+    font-weight: 600;
+  }
+
+  .ito-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 4px;
+  }
+  @media(max-width:680px){ .ito-grid{ grid-template-columns:1fr; } }
+
+  .ito-col { border-radius: 10px; padding: 18px; }
+  .ito-col.inputs  { background: #eef5ff; border: 1px solid #b8d0f0; }
+  .ito-col.tools   { background: #fff8ee; border: 1px solid #f0d898; }
+  .ito-col.outputs { background: #edfaf4; border: 1px solid #98dab8; }
+  .ito-col h4 {
+    font-size: .75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    margin-bottom: 12px;
+  }
+  .ito-col.inputs  h4 { color: var(--royal); }
+  .ito-col.tools   h4 { color: #8a6200; }
+  .ito-col.outputs h4 { color: var(--success); }
+  .ito-col ul { list-style: none; }
+  .ito-col ul li {
+    font-size: .84rem;
+    padding: 4px 0 4px 16px;
+    position: relative;
+    color: #2a3550;
+    line-height: 1.4;
+  }
+  .ito-col ul li::before {
+    content:'▸';
+    position: absolute; left: 0;
+    font-size: .75rem;
+  }
+  .ito-col.inputs  ul li::before { color: var(--azure); }
+  .ito-col.tools   ul li::before { color: var(--gold); }
+  .ito-col.outputs ul li::before { color: var(--success); }
+
+  .info-list { list-style: none; }
+  .info-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: .9rem;
+    line-height: 1.55;
+    color: #2a3550;
+  }
+  .info-list li:last-child { border-bottom: none; }
+  .info-list li .bullet {
+    flex-shrink: 0;
+    width: 26px; height: 26px;
+    background: var(--royal);
+    color: white;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: .72rem;
+    font-weight: 700;
+    margin-top: 1px;
+  }
+
+  .formula-box {
+    background: var(--navy);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 14px 0;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .formula-box .formula-title {
+    color: var(--amber);
+    font-size: .75rem;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    margin-bottom: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+  }
+  .formula-box .formula {
+    color: #e8f4ff;
+    font-size: 1rem;
+    line-height: 1.8;
+  }
+  .formula-box .formula .highlight { color: var(--amber); font-weight: 600; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media(max-width:600px){ .two-col{ grid-template-columns:1fr; } }
+
+  .highlight-box {
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin: 14px 0;
+  }
+  .highlight-box.blue  { background:#e8f2fb; border-left: 4px solid var(--azure); }
+  .highlight-box.gold  { background:#fdf6e3; border-left: 4px solid var(--gold); }
+  .highlight-box.green { background:#e8f8f2; border-left: 4px solid var(--success); }
+  .highlight-box.red   { background:#fdf0ee; border-left: 4px solid var(--danger); }
+  .highlight-box strong { display: block; margin-bottom: 5px; color: var(--navy); font-size: .9rem; }
+  .highlight-box p { font-size: .88rem; color: #3a4a6a; line-height: 1.55; }
+
+  /* ── OVERVIEW TAB ── */
+  .process-row {
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    gap: 0;
+    margin-bottom: 12px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .process-row .pg-label {
+    background: var(--royal);
+    color: white;
+    padding: 16px 14px;
+    font-size: .82rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .process-row .pg-content {
+    background: white;
+    padding: 14px 18px;
+  }
+  .process-row .pg-content .proc-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 6px 0;
+    font-size: .88rem;
+    color: #2a3550;
+  }
+  .proc-num {
+    background: var(--azure);
+    color: white;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    font-size: .7rem;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* ── FLASHCARDS ── */
+  .fc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 18px;
+  }
+  .flashcard {
+    perspective: 1000px;
+    height: 200px;
+    cursor: pointer;
+  }
+  .flashcard-inner {
+    position: relative;
+    width: 100%; height: 100%;
+    transform-style: preserve-3d;
+    transition: transform .55s cubic-bezier(.4,0,.2,1);
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute; inset: 0;
+    backface-visibility: hidden;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 22px;
+    text-align: center;
+  }
+  .fc-front {
+    background: linear-gradient(135deg, var(--royal), var(--azure));
+    color: white;
+    border: none;
+  }
+  .fc-front .fc-q-label {
+    font-size: .68rem;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    opacity: .6;
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+  .fc-front p { font-size: .95rem; font-weight: 500; line-height: 1.5; }
+  .fc-back {
+    background: var(--cream);
+    border: 2px solid var(--gold);
+    transform: rotateY(180deg);
+    color: var(--navy);
+  }
+  .fc-back .fc-a-label {
+    font-size: .68rem;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    color: var(--gold);
+    margin-bottom: 10px;
+    font-weight: 700;
+  }
+  .fc-back p { font-size: .88rem; line-height: 1.55; color: #2a3550; }
+  .fc-hint { text-align: center; color: var(--muted); font-size: .82rem; margin-bottom: 20px; }
+
+  /* ── QUIZ ── */
+  .quiz-progress {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+  .progress-bar {
+    flex: 1;
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--azure), var(--sky));
+    border-radius: 3px;
+    transition: width .4s ease;
+  }
+  .progress-text { font-size: .82rem; color: var(--muted); white-space: nowrap; font-weight: 500; }
+
+  .quiz-card {
+    background: white;
+    border-radius: 14px;
+    padding: 32px 36px;
+    border: 1px solid var(--border);
+    box-shadow: 0 4px 20px rgba(26,58,107,.08);
+    min-height: 300px;
+  }
+  .quiz-q-num {
+    font-size: .75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    color: var(--azure);
+    margin-bottom: 12px;
+  }
+  .quiz-question {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    color: var(--navy);
+    margin-bottom: 26px;
+    line-height: 1.5;
+  }
+  .quiz-options { display: flex; flex-direction: column; gap: 12px; }
+  .quiz-option {
+    background: var(--card-bg);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    cursor: pointer;
+    font-size: .92rem;
+    color: #2a3550;
+    transition: all .2s ease;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+  }
+  .quiz-option:hover:not(.disabled) { border-color: var(--azure); background: #eef5ff; }
+  .quiz-option .opt-letter {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--border);
+    color: var(--muted);
+    font-size: .78rem;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all .2s;
+  }
+  .quiz-option.correct { border-color: var(--success); background: #e8f8f2; }
+  .quiz-option.correct .opt-letter { background: var(--success); color: white; }
+  .quiz-option.wrong { border-color: var(--danger); background: #fdf0ee; }
+  .quiz-option.wrong .opt-letter { background: var(--danger); color: white; }
+  .quiz-option.disabled { cursor: default; }
+
+  .quiz-feedback {
+    margin-top: 16px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: .88rem;
+    line-height: 1.5;
+    display: none;
+  }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.correct { background: #e8f8f2; color: #1a6b4a; border: 1px solid #98dab8; }
+  .quiz-feedback.wrong   { background: #fdf0ee; color: #8a1a10; border: 1px solid #f0b8b0; }
+
+  .quiz-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 24px;
+  }
+  .btn {
+    padding: 11px 26px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: .9rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all .2s;
+  }
+  .btn-primary { background: var(--azure); color: white; }
+  .btn-primary:hover { background: var(--royal); }
+  .btn-outline { background: transparent; border: 2px solid var(--border); color: var(--muted); }
+  .btn-outline:hover { border-color: var(--azure); color: var(--azure); }
+  .btn:disabled { opacity: .4; cursor: default; }
+
+  .quiz-score {
+    text-align: center;
+    padding: 40px 20px;
+  }
+  .score-circle {
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--royal), var(--sky));
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    margin: 0 auto 24px;
+    color: white;
+  }
+  .score-circle .score-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    font-weight: 900;
+    line-height: 1;
+  }
+  .score-circle .score-label { font-size: .75rem; opacity: .8; }
+  .quiz-score h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    color: var(--navy);
+    margin-bottom: 8px;
+  }
+  .quiz-score p { color: var(--muted); font-size: .95rem; margin-bottom: 24px; }
+
+  /* footer */
+  .footer {
+    background: var(--navy);
+    color: rgba(255,255,255,.4);
+    text-align: center;
+    padding: 20px;
+    font-size: .78rem;
+  }
+  .footer strong { color: rgba(255,255,255,.7); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-badge">ELE125 · Part 2 · Lecture 3</div>
+  <h1>Project <span>Costs</span> Management</h1>
+  <p>Dr. Sawsan Abdellatif &nbsp;·&nbsp; Benha University – Faculty of Engineering at Shoubra &nbsp;·&nbsp; PMBOK Chapter 7</p>
+</div>
+
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="showTab('overview')">📋 Overview</button>
+  <button class="tab-btn" onclick="showTab('plan')">7.1 Plan Cost</button>
+  <button class="tab-btn" onclick="showTab('estimate')">7.2 Estimate Costs</button>
+  <button class="tab-btn" onclick="showTab('budget')">7.3 Determine Budget</button>
+  <button class="tab-btn special" onclick="showTab('flashcards')">🃏 Flashcards</button>
+  <button class="tab-btn special" onclick="showTab('quiz')">📝 Quiz</button>
+</div>
+
+<div class="main">
+
+  <!-- ══════ OVERVIEW ══════ -->
+  <div id="tab-overview" class="tab-panel active">
+    <div class="section-hero" data-num="7">
+      <div class="badge">Chapter 7 · PMBOK</div>
+      <h2>Project Costs Management</h2>
+      <p>Includes the processes for planning, estimating, budgeting, financing, funding, managing, and controlling costs so that the project can be completed within the approved budget.</p>
+    </div>
+
+    <div class="card">
+      <h3>The 4 Processes of Cost Management</h3>
+      <div class="process-row">
+        <div class="pg-label">Planning Group</div>
+        <div class="pg-content">
+          <div class="proc-item"><span class="proc-num">7.1</span><span><strong>Plan Cost Management</strong> — Defines how costs will be estimated, budgeted, managed, monitored, and controlled.</span></div>
+          <div class="proc-item"><span class="proc-num">7.2</span><span><strong>Estimate Costs</strong> — Develops an approximation of costs of resources needed to complete project work.</span></div>
+          <div class="proc-item"><span class="proc-num">7.3</span><span><strong>Determine Budget</strong> — Aggregates estimated costs to establish an authorized cost baseline.</span></div>
+        </div>
+      </div>
+      <div class="process-row">
+        <div class="pg-label">Monitor &amp; Control Group</div>
+        <div class="pg-content">
+          <div class="proc-item"><span class="proc-num">7.4</span><span><strong>Control Costs</strong> — Monitors project status to update costs and manage changes to the cost baseline.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Key Concepts at a Glance</h3>
+      <div class="two-col">
+        <div class="highlight-box blue">
+          <strong>Cost Baseline</strong>
+          <p>Approved, time-phased project budget that <em>includes contingency reserves</em> but <em>excludes management reserves</em>. Changed only through formal change control.</p>
+        </div>
+        <div class="highlight-box gold">
+          <strong>Project Budget</strong>
+          <p>All authorized funds to execute the project.<br><strong>Budget = Cost Baseline + Management Reserve</strong></p>
+        </div>
+        <div class="highlight-box green">
+          <strong>Contingency Reserve</strong>
+          <p>For <em>known-unknowns</em> (identified risks). Managed by the Project Manager. Included in the cost baseline.</p>
+        </div>
+        <div class="highlight-box red">
+          <strong>Management Reserve</strong>
+          <p>For <em>unknown-unknowns</em> (unplanned work). Managed by the Sponsor. NOT included in the cost baseline.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════ 7.1 PLAN COST MANAGEMENT ══════ -->
+  <div id="tab-plan" class="tab-panel">
+    <div class="section-hero" data-num="7.1">
+      <div class="badge">Process 7.1 · Planning</div>
+      <h2>Plan Cost Management</h2>
+      <p>The process of defining <strong>how</strong> the project costs will be estimated, budgeted, managed, monitored, and controlled. Produces the Cost Management Plan.</p>
+    </div>
+
+    <div class="card">
+      <h3>Inputs, Tools &amp; Techniques, Outputs</h3>
+      <div class="ito-grid">
+        <div class="ito-col inputs">
+          <h4>📥 Inputs</h4>
+          <ul>
+            <li>Project Charter</li>
+            <li>Project Management Plan
+              <ul style="margin-left:12px;margin-top:4px">
+                <li>Schedule Mgmt Plan</li>
+                <li>Risk Mgmt Plan</li>
+              </ul>
+            </li>
+            <li>Enterprise Environmental Factors (EEF)</li>
+            <li>Organizational Process Assets (OPA)</li>
+          </ul>
+        </div>
+        <div class="ito-col tools">
+          <h4>🔧 Tools &amp; Techniques</h4>
+          <ul>
+            <li>Expert Judgment</li>
+            <li>Data Analysis</li>
+            <li>Meetings</li>
+          </ul>
+        </div>
+        <div class="ito-col outputs">
+          <h4>📤 Outputs</h4>
+          <ul>
+            <li><strong>Cost Management Plan</strong></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="tag">Output</span>Cost Management Plan — What It Defines</h3>
+      <ul class="info-list">
+        <li><span class="bullet">1</span><span><strong>Units of Measure:</strong> Currency (USD, EGP) or time units (staff hours, staff days, staff weeks).</span></li>
+        <li><span class="bullet">2</span><span><strong>Level of Precision:</strong> The degree to which cost estimates are rounded (e.g., $995.59 → $1,000).</span></li>
+        <li><span class="bullet">3</span><span><strong>Level of Accuracy:</strong> The acceptable range for cost estimates (e.g., ±10%).</span></li>
+        <li><span class="bullet">4</span><span><strong>Control Thresholds:</strong> Percentage deviation from the baseline that triggers corrective action.</span></li>
+        <li><span class="bullet">5</span><span><strong>Rules of Performance Measurement:</strong> Defines how EVM (Earned Value Management) rules will be applied.</span></li>
+        <li><span class="bullet">6</span><span><strong>Reporting Format:</strong> Specifies the format and frequency of cost reports.</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ══════ 7.2 ESTIMATE COSTS ══════ -->
+  <div id="tab-estimate" class="tab-panel">
+    <div class="section-hero" data-num="7.2">
+      <div class="badge">Process 7.2 · Planning</div>
+      <h2>Estimate Costs</h2>
+      <p>Developing an approximation of the cost of resources needed to complete project work, including contingency and management reserves.</p>
+    </div>
+
+    <div class="card">
+      <h3>Inputs, Tools &amp; Techniques, Outputs</h3>
+      <div class="ito-grid">
+        <div class="ito-col inputs">
+          <h4>📥 Inputs</h4>
+          <ul>
+            <li>Project Management Plan (Cost plan, Quality plan, Scope baseline)</li>
+            <li>Project Documents (Lessons learned, Schedule, Resources, Risk register)</li>
+            <li>EEF</li>
+            <li>OPA</li>
+          </ul>
+        </div>
+        <div class="ito-col tools">
+          <h4>🔧 Tools &amp; Techniques</h4>
+          <ul>
+            <li>Expert Judgment</li>
+            <li>Analogous Estimating</li>
+            <li>Parametric Estimating</li>
+            <li>Bottom-up Estimating</li>
+            <li>Three-point Estimating</li>
+            <li>Data Analysis (Alternatives, Reserve, Cost of Quality)</li>
+            <li>PMIS</li>
+            <li>Decision Making (Voting)</li>
+          </ul>
+        </div>
+        <div class="ito-col outputs">
+          <h4>📤 Outputs</h4>
+          <ul>
+            <li>Cost Estimates</li>
+            <li>Basis of Estimates</li>
+            <li>Project Documents Updates (Assumption log, Lessons learned, Risk register)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Estimation Techniques Compared</h3>
+      <ul class="info-list">
+        <li><span class="bullet">1</span><span><strong>Expert Judgment:</strong> Relies on expertise of domain specialists to estimate costs.</span></li>
+        <li><span class="bullet">2</span><span><strong>Analogous Estimating:</strong> Uses historical data from similar projects. <em>Less costly, less time, less accurate.</em></span></li>
+        <li><span class="bullet">3</span><span><strong>Parametric Estimating:</strong> Uses algorithms based on historical data and parameters (e.g., cost per m²). <em>Higher accuracy than analogous.</em></span></li>
+        <li><span class="bullet">4</span><span><strong>Bottom-up Estimating:</strong> Aggregates estimates from the lowest WBS components upward. <em>Most accurate but most time-consuming.</em></span></li>
+        <li><span class="bullet">5</span><span><strong>Three-point Estimating:</strong> Uses Optimistic, Pessimistic, and Most Likely estimates to define a cost range.</span></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Three-Point Estimating Formulas</h3>
+      <div class="two-col">
+        <div class="formula-box">
+          <div class="formula-title">Triangular Distribution (Simple Average)</div>
+          <div class="formula">
+            cE = (<span class="highlight">cO + cM + cP</span>) / 3<br>
+            SD = (<span class="highlight">cP − cO</span>) / 3
+          </div>
+        </div>
+        <div class="formula-box">
+          <div class="formula-title">PERT / Beta Distribution (Weighted — Higher Accuracy)</div>
+          <div class="formula">
+            cE = (<span class="highlight">cO + 4cM + cP</span>) / 6<br>
+            SD = (<span class="highlight">cP − cO</span>) / 6
+          </div>
+        </div>
+      </div>
+      <div class="highlight-box gold" style="margin-top:14px">
+        <strong>Uncertainty Range</strong>
+        <p>E ± SD &nbsp;—&nbsp; where cO = Optimistic, cM = Most Likely, cP = Pessimistic</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Cost Types in Estimates</h3>
+      <div class="two-col">
+        <div class="highlight-box blue">
+          <strong>Direct Costs</strong>
+          <p>Labor, materials, equipment, IT systems, facilities — directly tied to a specific activity.</p>
+        </div>
+        <div class="highlight-box green">
+          <strong>Indirect Costs (Overhead)</strong>
+          <p>Office rent, utilities, equipment depreciation, truck/tool maintenance — support the project but not tied to one activity.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Reserve Analysis</h3>
+      <div class="two-col">
+        <div class="highlight-box green">
+          <strong>✅ Contingency Reserve</strong>
+          <p>For <em>known-unknowns</em> (identified risks). Set by the <strong>Project Manager</strong>. Included in the cost baseline.</p>
+        </div>
+        <div class="highlight-box red">
+          <strong>⚠️ Management Reserve</strong>
+          <p>For <em>unknown-unknowns</em> (unplanned events). Set by the <strong>Sponsor</strong>. NOT included in the cost baseline.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════ 7.3 DETERMINE BUDGET ══════ -->
+  <div id="tab-budget" class="tab-panel">
+    <div class="section-hero" data-num="7.3">
+      <div class="badge">Process 7.3 · Planning</div>
+      <h2>Determine Budget</h2>
+      <p>Aggregating the estimated costs of individual activities or work packages to establish an authorized cost baseline — the benchmark for performance monitoring and control.</p>
+    </div>
+
+    <div class="card">
+      <h3>Inputs, Tools &amp; Techniques, Outputs</h3>
+      <div class="ito-grid">
+        <div class="ito-col inputs">
+          <h4>📥 Inputs</h4>
+          <ul>
+            <li>Project Management Plan (Cost plan, Resource plan, Scope baseline)</li>
+            <li>Project Documents (Basis of estimates, Cost estimates, Schedule, Risk register)</li>
+            <li>Business Documents (Business case, Benefits mgmt plan)</li>
+            <li>Agreements</li>
+            <li>EEF &amp; OPA</li>
+          </ul>
+        </div>
+        <div class="ito-col tools">
+          <h4>🔧 Tools &amp; Techniques</h4>
+          <ul>
+            <li>Expert Judgment</li>
+            <li>Cost Aggregation</li>
+            <li>Data Analysis (Reserve analysis)</li>
+            <li>Historical Information Review</li>
+            <li>Funding Limit Reconciliation</li>
+            <li>Financing</li>
+          </ul>
+        </div>
+        <div class="ito-col outputs">
+          <h4>📤 Outputs</h4>
+          <ul>
+            <li>Cost Baseline</li>
+            <li>Project Funding Requirements</li>
+            <li>Project Documents Updates (Cost estimates, Schedule, Risk register)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Budget vs. Cost Baseline</h3>
+      <div class="two-col">
+        <div class="highlight-box blue">
+          <strong>Cost Baseline</strong>
+          <p>Approved, time-phased budget. <em>Includes contingency reserves. Excludes management reserves.</em> Can only be changed through formal change control.</p>
+        </div>
+        <div class="highlight-box gold">
+          <strong>Project Budget</strong>
+          <p>All authorized funds. <em>Includes management reserve.</em><br><strong>Budget = Cost Baseline + Management Reserve</strong></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Key Tools Explained</h3>
+      <ul class="info-list">
+        <li><span class="bullet">1</span><span><strong>Cost Aggregation:</strong> Work package costs are rolled up to higher WBS levels (control accounts) and ultimately to the entire project.</span></li>
+        <li><span class="bullet">2</span><span><strong>Historical Information Review:</strong> Helps develop analogous or parametric estimates for the budget.</span></li>
+        <li><span class="bullet">3</span><span><strong>Funding Limit Reconciliation:</strong> Aligns planned expenditures with funding limits. Variances may require rescheduling work to level expenditure rates.</span></li>
+        <li><span class="bullet">4</span><span><strong>Financing:</strong> Acquiring external funding for the project when needed.</span></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Budget Components Hierarchy</h3>
+      <div style="background:#f0f4fa;border-radius:10px;padding:20px;font-size:.88rem;color:#2a3550;">
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div style="background:#0a1628;color:white;padding:10px 18px;border-radius:6px;font-weight:600;">📦 PROJECT BUDGET (Total Authorized Funds)</div>
+          <div style="margin-left:20px;background:#1a3a6b;color:white;padding:9px 18px;border-radius:6px;">🔒 Management Reserve (unknown-unknowns)</div>
+          <div style="margin-left:20px;background:#1d6fa4;color:white;padding:9px 18px;border-radius:6px;">📊 Cost Baseline</div>
+          <div style="margin-left:40px;background:#3a9fd6;color:white;padding:8px 18px;border-radius:6px;">⚠️ Contingency Reserve (known-unknowns)</div>
+          <div style="margin-left:40px;background:#5bb8e8;color:white;padding:8px 18px;border-radius:6px;">🗂️ Work Package Cost Estimates</div>
+          <div style="margin-left:60px;background:#c8952a;color:white;padding:7px 18px;border-radius:6px;">📌 Activity Contingency Reserves</div>
+          <div style="margin-left:60px;background:#e8b84b;color:#1a1a2e;padding:7px 18px;border-radius:6px;">🔢 Activity Cost Estimates</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Determining Budget in MS Project</h3>
+      <ul class="info-list">
+        <li><span class="bullet">1</span><span><strong>Resource Sheet:</strong> Define resources (material/work) with their daily/monthly rates (e.g., Iron: 10,000 EGP, Worker: 200 EGP/day, Engineer: 10,000 EGP/month).</span></li>
+        <li><span class="bullet">2</span><span><strong>Gantt Chart:</strong> Assign resources to each activity. MS Project automatically calculates cost per activity and total project cost (e.g., Total = 37,800 EGP).</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ══════ FLASHCARDS ══════ -->
+  <div id="tab-flashcards" class="tab-panel">
+    <div class="section-hero" data-num="🃏">
+      <div class="badge">Study Tool</div>
+      <h2>Flashcards</h2>
+      <p>Click any card to reveal the answer. Test your knowledge of Project Cost Management concepts.</p>
+    </div>
+    <p class="fc-hint">👆 Tap a card to flip it</p>
+    <div class="fc-grid" id="flashcard-container"></div>
+  </div>
+
+  <!-- ══════ QUIZ ══════ -->
+  <div id="tab-quiz" class="tab-panel">
+    <div class="section-hero" data-num="📝">
+      <div class="badge">Self-Assessment</div>
+      <h2>Quiz</h2>
+      <p>Test your understanding of Lecture 3 — Project Costs Management. 12 questions covering all topics.</p>
+    </div>
+    <div id="quiz-container"></div>
+  </div>
+
+</div><!-- end main -->
+
+<div class="footer">
+  <strong>ELE125: Management of Engineering Projects</strong> &nbsp;·&nbsp; Dr. Sawsan Abdellatif &nbsp;·&nbsp; Benha University – Faculty of Engineering at Shoubra
+</div>
+
+<script>
+// ── TAB SWITCHING ──
+function showTab(id) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+// ── FLASHCARDS DATA ──
+const cards = [
+  { q: "What is Project Cost Management?", a: "The processes involved in planning, estimating, budgeting, financing, funding, managing, and controlling costs so the project is completed within the approved budget." },
+  { q: "What is Process 7.1 — Plan Cost Management?", a: "Defining how project costs will be estimated, budgeted, managed, monitored, and controlled. Output: Cost Management Plan." },
+  { q: "What is Process 7.2 — Estimate Costs?", a: "Developing an approximation of the cost of resources needed to complete project work. It considers direct costs, indirect costs, contingency, and management reserves." },
+  { q: "What is Process 7.3 — Determine Budget?", a: "Aggregating estimated costs of individual activities or work packages to establish an authorized cost baseline against which performance is monitored." },
+  { q: "What is the difference between Cost Baseline and Project Budget?", a: "Cost Baseline = includes contingency reserves, excludes management reserves. Budget = Cost Baseline + Management Reserve (all authorized funds)." },
+  { q: "What is Analogous Estimating?", a: "Estimating cost using historical data from a similar project. It is less costly, less time-consuming, but less accurate." },
+  { q: "What is Parametric Estimating?", a: "Uses an algorithm based on historical data and project parameters (e.g., cost per square meter) to calculate cost. Higher accuracy than analogous estimating." },
+  { q: "What is Bottom-up Estimating?", a: "Estimating project cost by aggregating estimates from the lowest-level WBS components upward. Most detailed and accurate method." },
+  { q: "PERT Formula for Cost Estimate (cE)?", a: "cE = (cO + 4×cM + cP) / 6\nSD = (cP − cO) / 6\nwhere cO=Optimistic, cM=Most Likely, cP=Pessimistic" },
+  { q: "What is Contingency Reserve?", a: "Budget set aside for known-unknowns (identified risks). Managed by the Project Manager and included in the cost baseline." },
+  { q: "What is Management Reserve?", a: "Budget set aside for unknown-unknowns (unplanned work). Managed by the Sponsor and NOT included in the cost baseline." },
+  { q: "What does the Cost Management Plan define?", a: "Units of measure, level of precision, level of accuracy, control thresholds, rules of performance measurement (EVM), and reporting format." },
+  { q: "What is Funding Limit Reconciliation?", a: "Aligning planned expenditure with funding limits for the project. Variances may require rescheduling work to level expenditure rates." },
+  { q: "What are Direct vs. Indirect Costs?", a: "Direct: labor, materials, equipment (tied to a specific activity). Indirect (Overhead): office rent, utilities, depreciation — support the project but not tied to one activity." },
+  { q: "Triangular Distribution formula for cE?", a: "cE = (cO + cM + cP) / 3\nSD = (cP − cO) / 3\nSimpler but less accurate than PERT." },
+];
+
+const fcContainer = document.getElementById('flashcard-container');
+cards.forEach((c, i) => {
+  fcContainer.innerHTML += `
+    <div class="flashcard" onclick="this.classList.toggle('flipped')">
+      <div class="flashcard-inner">
+        <div class="fc-front">
+          <div class="fc-q-label">Question ${i+1} of ${cards.length}</div>
+          <p>${c.q}</p>
+        </div>
+        <div class="fc-back">
+          <div class="fc-a-label">Answer</div>
+          <p>${c.a.replace(/\n/g,'<br>')}</p>
+        </div>
+      </div>
+    </div>`;
+});
+
+// ── QUIZ DATA ──
+const questions = [
+  {
+    q: "Which process group does 'Determine Budget' (7.3) belong to?",
+    opts: ["Initiating","Planning","Executing","Monitor & Control"],
+    ans: 1,
+    exp: "Determine Budget is a Planning process, along with Plan Cost Management and Estimate Costs."
+  },
+  {
+    q: "The Cost Baseline includes which of the following?",
+    opts: ["Management Reserve only","Contingency Reserve only","Both Management and Contingency Reserves","Neither reserve"],
+    ans: 1,
+    exp: "Cost Baseline includes contingency reserves but EXCLUDES management reserves. Budget = Cost Baseline + Management Reserve."
+  },
+  {
+    q: "Which estimating technique uses historical data from a SIMILAR project and is the LEAST accurate?",
+    opts: ["Parametric Estimating","Bottom-up Estimating","Analogous Estimating","Three-point Estimating"],
+    ans: 2,
+    exp: "Analogous Estimating uses historical data from similar projects. It is less costly and faster but less accurate."
+  },
+  {
+    q: "In PERT (Beta Distribution), the formula for the expected cost cE is:",
+    opts: ["(cO + cM + cP) / 3","(cO + 4cM + cP) / 6","(cO + 2cM + cP) / 4","(cO + cM + cP) / 6"],
+    ans: 1,
+    exp: "PERT uses the weighted average: cE = (cO + 4×cM + cP) / 6. The weight of 4 is given to the Most Likely estimate."
+  },
+  {
+    q: "Management Reserve is used for:",
+    opts: ["Known-unknowns (identified risks)","Unknown-unknowns (unplanned work)","Direct labor costs","Schedule overruns"],
+    ans: 1,
+    exp: "Management Reserve covers unknown-unknowns — risks or events that were not identified. It is managed by the Sponsor."
+  },
+  {
+    q: "Which process outputs the COST MANAGEMENT PLAN?",
+    opts: ["7.2 Estimate Costs","7.3 Determine Budget","7.1 Plan Cost Management","7.4 Control Costs"],
+    ans: 2,
+    exp: "7.1 Plan Cost Management outputs the Cost Management Plan, which describes how costs will be planned, structured, and controlled."
+  },
+  {
+    q: "Contingency Reserve is managed by:",
+    opts: ["The Sponsor","The Project Manager","The Stakeholder","The PMO"],
+    ans: 1,
+    exp: "Contingency Reserve is managed by the Project Manager. It covers known-unknowns and is included in the cost baseline."
+  },
+  {
+    q: "Bottom-up Estimating aggregates cost estimates from:",
+    opts: ["Similar historical projects","The highest WBS level","The lowest WBS components upward","Expert opinions"],
+    ans: 2,
+    exp: "Bottom-up Estimating starts from the lowest-level WBS components (activities) and aggregates up to the project total — most accurate method."
+  },
+  {
+    q: "Office rent and utilities are examples of:",
+    opts: ["Direct Costs","Indirect Costs (Overhead)","Contingency Costs","Management Reserves"],
+    ans: 1,
+    exp: "Indirect (overhead) costs support the project but cannot be tied to a specific activity. Examples: rent, utilities, depreciation."
+  },
+  {
+    q: "What is the formula relating Budget, Cost Baseline, and Management Reserve?",
+    opts: ["Budget = Cost Baseline − Management Reserve","Budget = Cost Baseline × Management Reserve","Budget = Cost Baseline + Management Reserve","Budget = Contingency Reserve + Management Reserve"],
+    ans: 2,
+    exp: "Budget = Cost Baseline + Management Reserve. The Cost Baseline already includes contingency reserves."
+  },
+  {
+    q: "In Triangular Distribution, the Standard Deviation (SD) formula is:",
+    opts: ["(cP − cO) / 6","(cP − cO) / 3","(cO + cM + cP) / 3","(cP + cO) / 2"],
+    ans: 1,
+    exp: "For Triangular distribution: SD = (cP − cO) / 3. For PERT/Beta distribution it is (cP − cO) / 6."
+  },
+  {
+    q: "Funding Limit Reconciliation in Process 7.3 means:",
+    opts: ["Setting the project budget to zero","Aligning planned expenditures with funding limits, possibly rescheduling work","Eliminating contingency reserves","Splitting the budget between departments"],
+    ans: 1,
+    exp: "Funding Limit Reconciliation ensures planned expenditures match funding limits. Variances may require rescheduling to level expenditure rates."
+  },
+];
+
+let current = 0, score = 0, answered = false;
+
+function renderQuiz() {
+  const container = document.getElementById('quiz-container');
+  if (current >= questions.length) {
+    const pct = Math.round(score / questions.length * 100);
+    const grade = pct >= 80 ? '🏆 Excellent!' : pct >= 60 ? '👍 Good Job!' : '📚 Keep Studying!';
+    container.innerHTML = `
+      <div class="quiz-card">
+        <div class="quiz-score">
+          <div class="score-circle">
+            <div class="score-num">${score}/${questions.length}</div>
+            <div class="score-label">${pct}%</div>
+          </div>
+          <h3>${grade}</h3>
+          <p>You scored ${score} out of ${questions.length} questions correctly.</p>
+          <button class="btn btn-primary" onclick="restartQuiz()">🔄 Restart Quiz</button>
+        </div>
+      </div>`;
+    return;
+  }
+  const q = questions[current];
+  const letters = ['A','B','C','D'];
+  container.innerHTML = `
+    <div class="quiz-progress">
+      <div class="progress-bar"><div class="progress-fill" style="width:${(current/questions.length)*100}%"></div></div>
+      <span class="progress-text">${current+1} / ${questions.length}</span>
+    </div>
+    <div class="quiz-card">
+      <div class="quiz-q-num">Question ${current+1}</div>
+      <div class="quiz-question">${q.q}</div>
+      <div class="quiz-options">
+        ${q.opts.map((o,i)=>`
+          <div class="quiz-option" id="opt-${i}" onclick="selectAnswer(${i})">
+            <span class="opt-letter">${letters[i]}</span>
+            <span>${o}</span>
+          </div>`).join('')}
+      </div>
+      <div class="quiz-feedback" id="feedback"></div>
+      <div class="quiz-nav">
+        <div></div>
+        <button class="btn btn-primary" id="next-btn" onclick="nextQuestion()" disabled>Next →</button>
+      </div>
+    </div>`;
+  answered = false;
+}
+
+function selectAnswer(i) {
+  if (answered) return;
+  answered = true;
+  const q = questions[current];
+  const opts = document.querySelectorAll('.quiz-option');
+  const feedback = document.getElementById('feedback');
+  opts.forEach(o => o.classList.add('disabled'));
+  if (i === q.ans) {
+    opts[i].classList.add('correct');
+    feedback.textContent = '✅ Correct! ' + q.exp;
+    feedback.className = 'quiz-feedback show correct';
+    score++;
+  } else {
+    opts[i].classList.add('wrong');
+    opts[q.ans].classList.add('correct');
+    feedback.textContent = '❌ Incorrect. ' + q.exp;
+    feedback.className = 'quiz-feedback show wrong';
+  }
+  document.getElementById('next-btn').disabled = false;
+}
+
+function nextQuestion() {
+  current++;
+  renderQuiz();
+}
+
+function restartQuiz() {
+  current = 0; score = 0; answered = false;
+  renderQuiz();
+}
+
+renderQuiz();
+</script>
+</body>
+</html>
